@@ -20,11 +20,13 @@ class IssueUpdate(BaseModel):
     labels: Optional[List[str]] = None
     version: int  # 🔑 required for optimistic locking
 
+
 class IssueResponse(IssueBase):
     id: int
     status: str
     version: int
     created_at: datetime
+    resolved_at: Optional[datetime] = None
     labels: List[Label] = []
 
     class Config:
