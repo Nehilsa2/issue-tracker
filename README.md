@@ -25,11 +25,15 @@ A FastAPI-based issue tracking system supporting users, labels, comments, bulk o
    pip install -r app/requirements.txt
    ```
 4. **Configure the database**
-   - Set `DATABASE_URL` in `app/.env` to your database connection string
-   - Run Alembic migrations if needed:
-     ```
-     alembic upgrade head
-     ```
+    - Set `DATABASE_URL` in `app/.env` to your database connection string (used by the app)
+    - Set the database URL in `alembic.ini` under the `sqlalchemy.url` field (used by Alembic migrations):
+       ```ini
+       sqlalchemy.url = postgresql+psycopg2://username:password@localhost:5432/issue_tracker_db
+       ```
+    - Run Alembic migrations if needed:
+       ```
+       alembic upgrade head
+       ```
 
 ## Running the App
 ```
