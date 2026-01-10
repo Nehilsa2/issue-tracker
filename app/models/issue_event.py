@@ -6,7 +6,7 @@ class IssueEvent(Base):
     __tablename__ = "issue_events"
 
     id = Column(Integer, primary_key=True)
-    issue_id = Column(Integer, ForeignKey("issues.id"), nullable=False)
+    issue_id = Column(Integer, ForeignKey("issues.id", ondelete="CASCADE"), nullable=False, index=True)
     field = Column(String, nullable=False)
     old_value = Column(String)
     new_value = Column(String)

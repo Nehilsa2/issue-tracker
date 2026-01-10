@@ -7,11 +7,11 @@ class Issue(Base):
     __tablename__ = "issues"
 
     id = Column(Integer, primary_key=True, index=True)
-    title = Column(String, nullable=False)
+    title = Column(String, nullable=False, index=True)
     description = Column(String)
     status = Column(String, default="OPEN", index=True)
 
-    assignee_id = Column(Integer, ForeignKey("users.id"), index=True)
+    assignee_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
 
     version = Column(Integer, default=1, nullable=False)  # 🔑 optimistic locking
 

@@ -9,8 +9,8 @@ class Comment(Base):
     id = Column(Integer, primary_key=True, index=True)
     body = Column(String, nullable=False)
 
-    issue_id = Column(Integer, ForeignKey("issues.id"), nullable=False)
-    author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    issue_id = Column(Integer, ForeignKey("issues.id", ondelete="CASCADE"), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

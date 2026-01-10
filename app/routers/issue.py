@@ -110,10 +110,35 @@ def update_issue(issue_id: int, payload: IssueUpdate, db: Session = Depends(get_
             ))
             setattr(issue, field, value)
 
+    # Handle label updates with conflict/version check
+    if payload.labels is not None:
+        from app.models.label import Label
+        current_labels = set(label.name for label in issue.labels)
+        new_labels = set(payload.labels)
+        if current_labels != new_labels:
+            issue.labels.clear()
+            for label_name in new_labels:
+                label = db.query(Label).filter(Label.name == label_name).first()
+                if not label:
+                    label = Label(name=label_name)
+                    db.add(label)
+                    db.flush()
+                issue.labels.append(label)
+            db.commit()  # Ensure label is persisted before association
+            db.add(IssueEvent(
+                issue_id=issue.id,
+                field="labels",
+                old_value=",".join(sorted(current_labels)),
+                new_value=",".join(sorted(new_labels))
+            ))
+
     issue.version += 1
     db.commit()
     db.refresh(issue)
-    return issue
+    # Force eager loading of labels for response
+    issue.labels = list(issue.labels)
+    from app.schemas.issue import IssueResponse
+    return IssueResponse.model_validate(issue)
 
 
 @router.post("/bulk-status")
